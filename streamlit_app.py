@@ -17,6 +17,9 @@ if "creds" not in st.session_state:
 def login():
     if st.button("Login with Google", disabled=st.session_state.logged_in):
         st.session_state.logged_in = True
+        st.rerun()
+
+    if st.session_state.logged_in:
         flow = authorize.construct_flow()
         #auth_url = flow.authorization_url()[0]
         #auth_url_popup(auth_url=auth_url)
@@ -79,7 +82,7 @@ table_pg = st.Page("_pages/extensions_table.py", title="Extension Table")
 approver_pg = st.Page("_pages/extensions_approver.py", title="Extension Approver")
 
 # Display pages based on logged in state
-if st.session_state.logged_in:
+if st.session_state.logged_in and st.session_state.creds:
     pg = st.navigation([form_pg, table_pg, approver_pg])
 else:
     pg = st.navigation([login_pg])
