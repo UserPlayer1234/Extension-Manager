@@ -4,10 +4,12 @@ class Extension:
     """Class for tracking an extension request."""
     counter = itertools.count()
 
-    def __init__(self, email='N/A', assignment='N/A', deadline='N/A', reason='N/A', date_submitted='N/A'):
+    def __init__(self, email='N/A', name='N/A', assignment='N/A', deadline='N/A', category='N/A', reason='N/A', date_submitted='N/A'):
         self.email: str = email
+        self.name: str = name
         self.assignment: str = assignment
         self.deadline: str = deadline
+        self.category: str = category
         self.reason: str = reason
         self.date_submitted: str = date_submitted
         self.approved: bool = False

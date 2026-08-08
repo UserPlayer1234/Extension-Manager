@@ -20,8 +20,11 @@ def approver():
     
     with st.container():
         with st.container(horizontal=True):
+            st.text_area('Name', current_extension.name, height="content", disabled=True)
             st.text_area('Email', current_extension.email, height="content", disabled=True)
+        with st.container(horizontal=True):
             st.text_area('Assignment', current_extension.assignment, height="content", disabled=True)
+            st.text_area('Category', current_extension.category, height="content", disabled=True)
         with st.container(horizontal=True):
             st.text_area('Submitted On', current_extension.date_submitted, height="content", disabled=True)
             st.text_area('New Deadline', current_extension.deadline, height="content", disabled=True)

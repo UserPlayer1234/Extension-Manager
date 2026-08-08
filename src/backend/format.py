@@ -8,13 +8,17 @@ def format_requests(responses) -> list[Extension]:
         assignment = retrieve_value(answers, "00000000")
         deadline = retrieve_value(answers, "00000001")
         reason = retrieve_value(answers, "00000002")
+        category = retrieve_value(answers, '00000003')
+        name = retrieve_value(answers, '00000004')
         email = response["respondentEmail"]
         date_submitted = response["lastSubmittedTime"]
 
         extension = Extension(
             email=email,
+            name=name,
             assignment=assignment,
             deadline=datetime.fromisoformat(deadline).strftime("%m-%d-%Y %H:%m"),
+            category=category,
             reason=reason,
             date_submitted=datetime.fromisoformat(date_submitted).strftime("%m-%d-%Y %H:%m"),
         )

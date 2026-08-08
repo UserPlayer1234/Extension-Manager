@@ -36,22 +36,27 @@ def table():
 
     data = {
         "Approved?": [ext.approved for ext in extensions.values()],
+        "Name": [ext.name for ext in extensions.values()],
         "Email": [ext.email for ext in extensions.values()],
         "Assignment": [ext.assignment for ext in extensions.values()],
         "Submitted On": [ext.date_submitted for ext in extensions.values()],
         "New Deadline": [ext.deadline for ext in extensions.values()],
+        "Category": [ext.category for ext in extensions.values()],
         "Reason": [ext.reason for ext in extensions.values()],
         }
 
-    data = pd.DataFrame(data, index=list(extensions.keys()))
+    if extensions == {}:
+        data["Approved?"] = [False]
 
-    disabled_cols = ["_index", "Email", "Assignment", "Submitted On", "New Deadline", "Reason"]
+    dataframe = pd.DataFrame(data, index=list(extensions.keys()))
+    
+    disabled_cols = ["_index", 'Name', "Email", "Assignment", "Submitted On", "New Deadline", 'Category', "Reason"]
 
     column_config = {
-        "Approved?": st.column_config.CheckboxColumn("Approved?",pinned=True)
+        "Approved?": st.column_config.CheckboxColumn("Approved?", pinned=True)
     }
 
-    st.data_editor(data, key="editor", width='stretch', disabled=disabled_cols, column_config=column_config)
+    st.data_editor(dataframe, key="editor", width='stretch', disabled=disabled_cols, column_config=column_config)
     st.button('Save Changes', on_click=update_extensions)
 
 def history():
@@ -60,19 +65,20 @@ def history():
     students = exts_by_student.keys()
     option = st.selectbox('Student Email', students)
 
-    ids = exts_by_student[option]
+    ids = exts_by_student[option] if exts_by_student.get(option) else []
 
     data = {
         "Approved?": [extensions[id].approved for id in ids],
         "Assignment": [extensions[id].assignment for id in ids],
         "Submitted On": [extensions[id].date_submitted for id in ids],
         "New Deadline": [extensions[id].deadline for id in ids],
+        "Category": [extensions[id].category for id in ids],
         "Reason": [extensions[id].reason for id in ids],
     }
 
     data = pd.DataFrame(data, index=ids)
     
-    disabled_cols = ["_index", "Approved?", "Assignment", "Submitted On", "New Deadline", "Reason"]
+    disabled_cols = ["_index", "Approved?", "Assignment", "Submitted On", "New Deadline", 'Category', "Reason"]
 
     column_config = {
         "Approved?": st.column_config.CheckboxColumn("Approved?",pinned=True)
