@@ -1,13 +1,10 @@
 import streamlit as st
 
-import src.backend.authorize as authorize
-import src.backend.google_forms as google_forms
-import src.backend.format as format
-import src.backend.database as db
+import src.backend.api as api
 
 from src.backend.Extension import Extension
 
-# Define login state variables
+# Set login state variables
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
@@ -20,47 +17,30 @@ def login():
         st.rerun()
 
     if st.session_state.logged_in:
-        flow = authorize.construct_flow()
-        #auth_url = flow.authorization_url()[0]
-        #auth_url_popup(auth_url=auth_url)
-        creds = authorize.obtain_creds(flow=flow)
+        # CREATE authorization credentials
+        creds = api.Create.authorization_creds()
         st.session_state.creds = creds
-
-        # Retrieve extension requests
-        form = google_forms.Form(creds=creds)
-        form.form_id = st.secrets.form_id
-        responses = form.retrieve_form()
-        extensions = format.format_requests(responses=responses)
-
-        # Connect to database and store/update extensions
-        database = db.DatabaseConnection(st.secrets.instructor_id)
-        extensions_dict = {extension.id: extension for extension in extensions}
-
-        for extension in extensions:
-            database.insert_ext(extension)
-
-        print(database.get_all_exts())
-        print(extensions_dict)
-        for id, _, approval, note in database.get_all_exts():
-            extensions_dict[id].approved = approval
-            extensions_dict[id].note = note
-
-        #database.insert_instructor(st.secrets.form_id, st.secrets.form_url)
-        settings = database.get_instructor()
-        # Define form state variables
+        
+        # READ settings
+        settings = api.Read.settings(st.secrets.instructor_id)
         if "form_id" not in st.session_state:
-            st.session_state.form_id = settings[1] if settings else "N/A"
+            st.session_state.form_id = settings.get('form_id')
         if "form_url" not in st.session_state:
-            st.session_state.form_url = settings[2] if settings else "N/A"
+            st.session_state.form_url = settings.get('form_url')
+        
+        # READ extension requests from form
+        if "extensions" not in st.session_state:
+            st.session_state.extensions = api.Read.form_extension_requests(creds, st.session_state.form_id, st.session_state.form_url)
 
-        database.close()
+        # UPDATE extensions database
+        api.Update.extensions_database(st.secrets.instructor_id, st.session_state.extensions)
 
-        # Defining extension state variables
+        # UPDATE extensions session
+        api.Update.extensions_session(st.secrets.instructor_id, st.session_state.extensions)
+        
+        # Setting extension state variables
         if "extension_placeholder" not in st.session_state:
             st.session_state.extension_placeholder = Extension()
-        
-        if "extensions" not in st.session_state:
-            st.session_state.extensions = extensions_dict
 
         if "extensions_iter" not in st.session_state:
             st.session_state.extensions_iter = iter(st.session_state.extensions.values())
