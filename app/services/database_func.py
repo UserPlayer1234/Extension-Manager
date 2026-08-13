@@ -1,5 +1,5 @@
 import sqlite3
-from src.backend.Extension import Extension
+from app.services.Extension import Extension
 
 class DatabaseConnection:
     def __init__(self, instructor):

@@ -1,5 +1,5 @@
 from datetime import datetime
-from src.backend.Extension import Extension
+from app.services.Extension import Extension
 
 def format_requests(responses) -> list[Extension]:
     extensions: list[Extension] = []

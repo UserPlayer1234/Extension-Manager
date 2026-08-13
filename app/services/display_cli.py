@@ -1,4 +1,4 @@
-from src.backend.Extension import Extension
+from app.services.Extension import Extension
 
 def print_extensions(extensions: list[Extension]):
     for extension in extensions:

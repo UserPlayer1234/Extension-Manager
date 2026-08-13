@@ -10,7 +10,7 @@ class FormData:
     assignments: list[str]
     categories: list[str]
 
-class Form:
+class FormCreator:
     def __init__(self, creds: Credentials, form_id='N/A', form_url='N/A'):
         self.service = discovery.build('forms', 'v1', credentials=creds)
         self.form_id = form_id
